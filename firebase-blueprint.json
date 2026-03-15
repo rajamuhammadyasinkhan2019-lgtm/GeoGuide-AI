@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "Rock": {
+      "title": "Rock",
+      "description": "A reference entry for a rock or mineral in the guide.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the rock or mineral." },
+        "type": { "type": "string", "enum": ["Igneous", "Sedimentary", "Metamorphic", "Mineral"], "description": "Geological classification." },
+        "description": { "type": "string", "description": "Detailed description of characteristics." },
+        "hardness": { "type": "string", "description": "Mohs hardness scale value." },
+        "color": { "type": "string", "description": "Common colors." },
+        "streak": { "type": "string", "description": "Color of the mineral in powdered form." },
+        "luster": { "type": "string", "description": "How light reflects off the surface." },
+        "imageUrl": { "type": "string", "format": "uri", "description": "Reference image URL." }
+      },
+      "required": ["name", "type", "description"]
+    },
+    "Find": {
+      "title": "Personal Find",
+      "description": "A geological discovery logged by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user who logged the find." },
+        "rockName": { "type": "string", "description": "Name or identification of the find." },
+        "date": { "type": "string", "format": "date-time", "description": "When it was found." },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "address": { "type": "string" }
+          }
+        },
+        "notes": { "type": "string", "description": "Personal observations." },
+        "photoUrl": { "type": "string", "format": "uri", "description": "URL of the uploaded photo." }
+      },
+      "required": ["userId", "rockName", "date"]
+    },
+    "Quiz": {
+      "title": "Quiz Question",
+      "description": "A question for the interactive learning section.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" },
+        "explanation": { "type": "string" }
+      },
+      "required": ["question", "options", "correctAnswer"]
+    },
+    "User": {
+      "title": "User Profile",
+      "description": "Information about a registered user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoURL": { "type": "string", "format": "uri" },
+        "role": { "type": "string", "enum": ["user", "admin"] }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "rocks": { "schema": "Rock", "description": "Reference database of rocks and minerals." },
+    "finds": { "schema": "Find", "description": "User-submitted geological finds." },
+    "quizzes": { "schema": "Quiz", "description": "Educational quiz questions." },
+    "users": { "schema": "User", "description": "User account data." }
+  }
+}

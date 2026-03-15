@@ -1,0 +1,103 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: rocks
+// Fields:
+//   - name: string (required)
+//   - type: string (required, enum: Igneous, Sedimentary, Metamorphic, Mineral)
+//   - description: string (required)
+//   - hardness: string
+//   - color: string
+//   - streak: string
+//   - luster: string
+//   - imageUrl: string (uri)
+//
+// Collection: finds
+// Fields:
+//   - userId: string (required) - UID of owner
+//   - rockName: string (required)
+//   - date: string (required, date-time)
+//   - location: map (latitude: number, longitude: number, address: string)
+//   - notes: string
+//   - photoUrl: string (uri)
+//
+// Collection: quizzes
+// Fields:
+//   - question: string (required)
+//   - options: list (required)
+//   - correctAnswer: string (required)
+//   - explanation: string
+//
+// Collection: users
+// Fields:
+//   - displayName: string
+//   - email: string (required, email)
+//   - photoURL: string (uri)
+//   - role: string (enum: user, admin)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "rajamuhammadyasinkhan2019@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Domain Validators
+    function isValidUser(data) {
+      return data.keys().hasOnly(['displayName', 'email', 'photoURL', 'role']) &&
+             data.email is string && isValidEmail(data.email) &&
+             (data.role == 'user' || data.role == 'admin');
+    }
+
+    function isValidFind(data) {
+      return data.keys().hasAll(['userId', 'rockName', 'date']) &&
+             data.userId == request.auth.uid &&
+             data.rockName is string && data.rockName.size() > 0 && data.rockName.size() < 100 &&
+             data.date is string;
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow update: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role;
+      allow delete: if isAdmin();
+    }
+
+    match /rocks/{rockId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /finds/{findId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidFind(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.userId) && isValidFind(request.resource.data);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "GeoGuide: Geology Field App",
+  "description": "A comprehensive field guide for geology enthusiasts to identify rocks, log personal finds with photos and locations, and learn through interactive quizzes.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
